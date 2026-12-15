@@ -1,0 +1,23 @@
+/* Dasar: variabel warna, reset, tipografi, dan perilaku bersama semua komponen. */
+:root {
+  --surface: rgba(18, 32, 28, .9);
+  --gold: #d6b26a;
+  --text: #f4efe3;
+  --muted: #b9c3bc;
+  --line: rgba(214, 178, 106, .4);
+  --bottom-inset: 16px; /* ruang yang dipakai panel sudut kamera di bawah layar; diisi oleh ui/panels.js */
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body { overflow: hidden; background: #bcd6e8; color: var(--text); font: 15px/1.55 system-ui, "Segoe UI", sans-serif; }
+#scene { display: block; width: 100vw; height: 100dvh; touch-action: none; }
+h1, h2, h3 { font-family: Georgia, "Times New Roman", serif; font-weight: 600; }
+button { font: inherit; color: inherit; background: transparent; border: 0; cursor: pointer; }
+button:focus-visible, a:focus-visible, summary:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+body.clean-screen .site-title, body.clean-screen .toolbar, body.clean-screen .panel, body.clean-screen .info-frame, body.clean-screen .camera-picker { display: none; }
+
+.site-title, .toolbar, .panel, .info-frame, .camera-picker {
+  position: fixed;
+  background: var(--surface);
+  backdrop-filter: blur(8px);
+}

@@ -1,0 +1,11 @@
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db
+node_modules/
+.claude/settings.local.json
+
+# Berkas sementara
+*.log
+.vercel
+.claude/

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Masjid Manarul Ilmi ITS — Tur 3D</title>
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/chrome.css">
+  <link rel="stylesheet" href="css/panels.css">
+  <link rel="stylesheet" href="css/loader.css">
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <canvas id="scene"></canvas>
+
+  <header class="site-title">
+    <h1>Masjid Manarul Ilmi</h1>
+    <p>Institut Teknologi Sepuluh Nopember, Surabaya</p>
+  </header>
+
+  <!-- Menu: setiap tombol membuka/menutup satu panel -->
+  <nav class="toolbar" aria-label="Menu">
+    <button class="toolbar-button" id="btn-settings" aria-pressed="false" aria-controls="settings-panel" title="Pengaturan (P)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7Z"/><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2-1.5-2-3.4-2.3.9a7.6 7.6 0 0 0-1.7-1L15 3.5h-4l-.4 2.5a7.6 7.6 0 0 0-1.7 1l-2.3-.9-2 3.4 2 1.5a7.7 7.7 0 0 0 0 2l-2 1.5 2 3.4 2.3-.9c.5.4 1.1.7 1.7 1l.4 2.5h4l.4-2.5c.6-.3 1.2-.6 1.7-1l2.3.9 2-3.4-2-1.5Z"/></svg>
+      <span>Pengaturan</span>
+    </button>
+    <button class="toolbar-button" id="btn-views" aria-pressed="false" aria-controls="camera-picker" title="Sudut kamera (C)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7l1.5-3h5L16 7"/><circle cx="12" cy="13.5" r="3.5"/></svg>
+      <span>Sudut kamera</span>
+    </button>
+    <button class="toolbar-button" id="btn-info" aria-pressed="false" aria-controls="info-frame" title="Penjelasan (I)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/></svg>
+      <span>Penjelasan</span>
+    </button>
+    <button class="toolbar-button" id="btn-autorotate" aria-pressed="false" title="Putar otomatis (R)">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.5-5.8"/><path d="M20 4v4.5h-4.5"/></svg>
+      <span>Putar otomatis</span>
+    </button>
+  </nav>
+
+  <!-- Pengaturan -->
+  <section class="panel settings-panel" id="settings-panel" aria-label="Pengaturan" hidden>
+    <header class="panel-header">
+      <h3>Pengaturan</h3>
+      <button class="panel-close" data-close="settings" aria-label="Tutup pengaturan" title="Tutup">×</button>
+    </header>
+    <div class="panel-body">
+      <details open data-section="time">
+        <summary>Waktu</summary>
+        <label for="time-input">Jam <input type="text" id="time-input" class="time-input" value="10.00" inputmode="numeric" maxlength="5" autocomplete="off" spellcheck="false" aria-label="Ketik jam, contoh 14.30" title="Ketik jam lalu tekan Enter (contoh 14.30 atau 1430)"></label>
+        <input type="range" id="time-slider" min="0" max="23.99" step="any" value="10">
+        <div class="preset-grid" id="time-presets"><!-- tombol dibuat dari jadwal sholat (services/prayer-schedule.js) --></div>
+        <p class="schedule-note" id="schedule-note"></p>
+        <button class="run-button" id="time-now" title="Atur jam ke waktu Surabaya saat ini, berjalan 1:1">⟳ Sesuai waktu Surabaya</button>
+        <button class="run-button" id="time-toggle" aria-pressed="false">▶ Jalankan waktu</button>
+        <label for="speed-slider">Kecepatan <output id="speed-label"></output></label>
+        <input type="range" id="speed-slider" min="0" max="6" step="1" value="3">
+      </details>
+
+      <details open data-section="adhan">
+        <summary>Suara adzan</summary>
+        <div class="switch-row">
+          <span>Suara: <b id="adhan-state">Nyala</b></span>
+          <button id="adhan-switch" role="switch" aria-checked="true" aria-label="Suara adzan"><i></i></button>
+        </div>
+        <label for="adhan-rate">Kecepatan adzan <output id="adhan-rate-label">1x</output></label>
+        <input type="range" id="adhan-rate" min="0.5" max="3" step="0.25" value="1">
+        <p class="adhan-status" id="adhan-status" hidden></p>
+      </details>
+
+      <details open data-section="lamps">
+        <summary>Lampu</summary>
+        <div class="switch-row">
+          <span>Lampu: <b id="lamp-state">Nyala</b></span>
+          <button id="lamp-switch" role="switch" aria-checked="true" aria-label="Lampu masjid"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span>Lampu otomatis <small class="note">nyala saat gelap</small></span>
+          <button id="lamp-auto" role="switch" aria-checked="false" aria-label="Lampu otomatis menyala saat gelap"><i></i></button>
+        </div>
+      </details>
+
+      <details open data-section="graphics">
+        <summary>Grafis &amp; efek <small class="note">matikan jika laptop berat</small></summary>
+        <div class="switch-row">
+          <span>Pohon <small class="note">sembunyikan agar lebih ringan</small></span>
+          <button id="trees-switch" role="switch" aria-checked="true" aria-label="Pohon"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span>Bayangan</span>
+          <button id="shadows-switch" role="switch" aria-checked="true" aria-label="Bayangan"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span>Awan</span>
+          <button id="clouds-switch" role="switch" aria-checked="true" aria-label="Awan"><i></i></button>
+        </div>
+        <div class="switch-row">
+          <span>Matahari &amp; bulan</span>
+          <button id="bodies-switch" role="switch" aria-checked="true" aria-label="Matahari dan bulan"><i></i></button>
+        </div>
+        <span class="note">Kualitas (resolusi &amp; detail bayangan)</span>
+        <div class="preset-grid" id="quality-presets">
+          <button data-quality="low">Rendah<small>hemat</small></button>
+          <button data-quality="medium">Sedang<small>seimbang</small></button>
+          <button data-quality="high">Tinggi<small>tajam</small></button>
+        </div>
+      </details>
+
+      <details open data-section="camera">
+        <summary>Kamera</summary>
+        <label for="rotate-speed">Kecepatan putar otomatis <output id="rotate-speed-label">1x</output></label>
+        <input type="range" id="rotate-speed" min="0.25" max="4" step="0.25" value="1">
+      </details>
+    </div>
+  </section>
+
+  <!-- Penjelasan -->
+  <aside class="info-frame" id="info-frame" aria-live="polite" hidden>
+    <button class="frame-close" data-close="info" aria-label="Tutup penjelasan" title="Tutup">×</button>
+    <div class="tabs" role="tablist">
+      <button class="active" data-tab="view" role="tab">Sudut ini</button>
+      <button data-tab="about" role="tab">Tentang masjid</button>
+    </div>
+    <section id="tab-view">
+      <h2 id="info-title"></h2>
+      <p id="info-body"></p>
+    </section>
+    <section id="tab-about" hidden>
+      <h2>Tentang masjid</h2>
+      <dl>
+        <dt>Dibangun</dt><dd>1979</dd>
+        <dt>Arsitek</dt><dd>Ir. Sugeng Gunadi, M.Sc.</dd>
+        <dt>Luas bangunan</dt><dd>2.458 m²</dd>
+        <dt>Gaya atap</dt><dd>Tajuk (limas khas Jawa), dipilih untuk menunjukkan keindonesiaan</dd>
+        <dt>Area jamaah</dt><dd>Laki-laki: lantai utama dan area terbuka sisi kanan. Perempuan: lantai 2 dan area terbuka sisi kiri (dilihat dari depan)</dd>
+        <dt>Dinding</dt><dd>Kayu berukir dan berlubang agar udara mengalir</dd>
+        <dt>Nama</dt><dd>“Manarul Ilmi” bermakna pancaran cahaya ilmu</dd>
+      </dl>
+      <p class="source">Sumber: <a href="https://www.its.ac.id/masjid-manarul-ilmi/sejarah/" target="_blank" rel="noopener">situs resmi masjid, ITS</a></p>
+    </section>
+  </aside>
+
+  <!-- Pilihan sudut kamera (tombol dibuat oleh js/ui/camera-picker.js) -->
+  <nav class="camera-picker" id="camera-picker" aria-label="Sudut kamera" hidden>
+    <header class="panel-header">
+      <h3>Sudut kamera</h3>
+      <span class="hint">Seret: putar · Scroll: zoom · Klik kanan: geser</span>
+      <button class="panel-close" data-close="views" aria-label="Tutup sudut kamera" title="Tutup">×</button>
+    </header>
+    <div class="view-group"><span class="group-label">Luar</span><div class="view-chips" id="views-outdoor"></div></div>
+    <div class="view-group"><span class="group-label">Dalam</span><div class="view-chips" id="views-indoor"></div></div>
+  </nav>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+
+  <div class="loader" id="loader">
+    <div class="ornament" aria-hidden="true"><i></i></div>
+    <h2 class="tagline">Masjid Manarul Ilmi <em>2026</em></h2>
+    <p class="loader-subtitle">Institut Teknologi Sepuluh Nopember · Tur 3D</p>
+    <div class="progress-track"><i id="loader-bar"></i></div>
+    <p id="loader-text">Memuat model…</p>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

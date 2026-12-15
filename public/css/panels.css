@@ -1,0 +1,115 @@
+/* Tiga panel: Pengaturan (kiri), Penjelasan (kanan), dan Sudut kamera (bawah), beserta kontrol di dalamnya. */
+/* ---------- Panel umum ---------- */
+.panel, .info-frame, .camera-picker { z-index: 2; border: 1px solid var(--line); border-radius: 10px; animation: appear .18s ease-out; }
+@keyframes appear { from { opacity: 0; transform: translateY(-6px); } }
+.camera-picker { animation-name: appear-from-below; }
+@keyframes appear-from-below { from { opacity: 0; transform: translate(-50%, 6px); } }
+
+.panel-header { display: flex; align-items: center; gap: 12px; }
+.panel-header h3 { font-size: 16px; color: var(--gold); }
+.panel-close, .frame-close { width: 28px; height: 28px; border-radius: 6px; font-size: 20px; line-height: 1; color: var(--muted); }
+.panel-close:hover, .frame-close:hover { background: rgba(244, 239, 227, .12); color: var(--text); }
+
+/* ---------- Pengaturan (kiri) ---------- */
+.settings-panel {
+  top: 88px; left: 16px; width: 272px;
+  max-height: calc(100dvh - 88px - var(--bottom-inset) - 12px);
+  display: flex; flex-direction: column;
+  font-size: 13px;
+}
+.settings-panel .panel-header { justify-content: space-between; padding: 10px 10px 8px 14px; border-bottom: 1px solid var(--line); }
+.panel-body { overflow-y: auto; min-height: 0; padding: 4px 14px 12px; scrollbar-width: thin; scrollbar-color: rgba(214, 178, 106, .5) transparent; }
+details { padding: 8px 0; border-bottom: 1px solid rgba(214, 178, 106, .2); }
+details:last-child { border-bottom: 0; }
+summary { display: flex; align-items: baseline; gap: 8px; list-style: none; cursor: pointer; font-size: 12px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--gold); margin-bottom: 2px; }
+summary::-webkit-details-marker { display: none; }
+summary::before { content: "▸"; font-size: 10px; transition: transform .15s; }
+details[open] > summary::before { transform: rotate(90deg); }
+details:not([open]) > summary { margin-bottom: 0; }
+summary .note { text-transform: none; letter-spacing: 0; font-weight: 400; }
+.settings-panel label, .switch-row { display: flex; justify-content: space-between; align-items: center; margin-top: 6px; }
+.settings-panel output { color: var(--gold); font-weight: 600; font-variant-numeric: tabular-nums; }
+.settings-panel .time-input {
+  width: 64px; margin: 0; padding: 1px 6px;
+  text-align: right; font: inherit; font-weight: 600; font-variant-numeric: tabular-nums;
+  color: var(--gold); background: rgba(244, 239, 227, .08);
+  border: 1px solid transparent; border-radius: 5px;
+}
+.settings-panel .time-input:hover { border-color: var(--line); }
+.settings-panel .time-input:focus { outline: none; border-color: var(--gold); background: rgba(244, 239, 227, .14); }
+.settings-panel .time-input.invalid { border-color: #e07a6a; }
+.settings-panel input { width: 100%; margin: 4px 0; accent-color: var(--gold); }
+.preset-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; margin: 2px 0 10px; }
+.preset-grid button { padding: 3px 0; border: 1px solid rgba(244, 239, 227, .2); border-radius: 5px; font-size: 12px; }
+.preset-grid button small { display: block; font-size: 10px; line-height: 1.2; opacity: .75; font-variant-numeric: tabular-nums; }
+.preset-grid button:hover { border-color: var(--gold); }
+.schedule-note { margin: -4px 0 8px; font-size: 11px; line-height: 1.3; color: var(--muted); }
+.preset-grid button.active { background: var(--gold); border-color: var(--gold); color: #1c2a24; font-weight: 600; }
+.run-button { width: 100%; margin-bottom: 4px; padding: 6px 0; border: 1px solid var(--gold); border-radius: 6px; }
+.run-button:hover { background: rgba(214, 178, 106, .15); }
+.run-button[aria-pressed="true"] { background: var(--gold); color: #1c2a24; font-weight: 600; }
+.settings-panel [role="switch"] { flex: none; width: 42px; height: 22px; padding: 2px; border-radius: 11px; background: rgba(244, 239, 227, .25); }
+.settings-panel [role="switch"] i { display: block; width: 18px; height: 18px; border-radius: 50%; background: var(--text); transition: transform .2s; }
+.settings-panel [role="switch"][aria-checked="true"] { background: var(--gold); }
+.settings-panel [role="switch"][aria-checked="true"] i { transform: translateX(20px); }
+.note { font-size: 11px; color: var(--muted); }
+#quality-presets { margin-top: 4px; }
+span.note { display: block; margin-top: 6px; }
+.switch-row .note { display: block; }
+.adhan-status { margin: 4px 0 2px; font-size: 12px; color: var(--gold); }
+
+/* ---------- Penjelasan (kanan) : bingkai ganda emas dengan ornamen sudut ---------- */
+.info-frame {
+  top: 76px; right: 16px; width: 320px;
+  max-height: calc(100dvh - 76px - var(--bottom-inset) - 12px);
+  display: flex; flex-direction: column;
+  padding: 22px; border: 2px solid var(--gold);
+}
+.info-frame::before { content: ""; position: absolute; inset: 6px; border: 1px solid rgba(214, 178, 106, .45); pointer-events: none; }
+.info-frame::after {
+  content: ""; position: absolute; inset: -6px; pointer-events: none;
+  --o: linear-gradient(var(--gold), var(--gold));
+  background:
+    var(--o) top left / 22px 4px, var(--o) top left / 4px 22px,
+    var(--o) top right / 22px 4px, var(--o) top right / 4px 22px,
+    var(--o) bottom left / 22px 4px, var(--o) bottom left / 4px 22px,
+    var(--o) bottom right / 22px 4px, var(--o) bottom right / 4px 22px;
+  background-repeat: no-repeat;
+}
+.frame-close { position: absolute; top: 8px; right: 10px; z-index: 1; }
+.tabs { display: flex; gap: 14px; margin-bottom: 12px; padding-right: 26px; border-bottom: 1px solid rgba(214, 178, 106, .3); }
+.tabs button { padding: 0 0 6px; font-size: 13px; color: var(--muted); border-bottom: 2px solid transparent; }
+.tabs button.active { color: var(--gold); border-color: var(--gold); }
+.info-frame section { overflow-y: auto; min-height: 0; scrollbar-width: thin; scrollbar-color: rgba(214, 178, 106, .5) transparent; }
+.info-frame h2 { font-size: 19px; color: var(--gold); margin-bottom: 8px; }
+dt { font-size: 12px; color: var(--muted); }
+dd { margin-bottom: 8px; }
+.source { font-size: 12px; color: var(--muted); }
+.source a { color: var(--gold); }
+
+/* ---------- Sudut kamera (bawah) ---------- */
+.camera-picker {
+  bottom: 16px; left: 50%; transform: translateX(-50%);
+  width: min(calc(100vw - 32px), 900px);
+  padding: 8px 12px 12px;
+}
+.camera-picker .panel-header { margin-bottom: 4px; }
+.camera-picker .hint { margin-left: auto; }
+.hint { font-size: 12px; color: var(--muted); }
+.view-group { display: flex; align-items: center; gap: 12px; margin-top: 6px; }
+.group-label { flex: none; width: 44px; font-size: 11px; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.view-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.view-chips button { white-space: nowrap; padding: 6px 12px; border: 1px solid rgba(244, 239, 227, .2); border-radius: 6px; font-size: 13px; }
+.view-chips button:hover { border-color: var(--gold); }
+.view-chips button.active { background: var(--gold); border-color: var(--gold); color: #1c2a24; font-weight: 600; }
+
+/* Ponsel: satu panel tampil pada satu waktu, memenuhi lebar layar */
+@media (max-width: 720px) {
+  .settings-panel { top: 62px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 62px - var(--bottom-inset) - 8px); }
+  .info-frame { top: 62px; left: 8px; right: 8px; width: auto; max-height: calc(100dvh - 62px - var(--bottom-inset) - 8px); padding: 18px; }
+  .camera-picker { bottom: 8px; width: calc(100vw - 16px); padding: 6px 10px 10px; }
+  .hint { display: none; }
+  .view-group { flex-direction: column; align-items: stretch; gap: 4px; }
+  .group-label { width: auto; }
+  .view-chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+}
